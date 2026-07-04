@@ -1,0 +1,16 @@
+# STRIX runtime. Host networking so the app (:8000) and the Redroid devices it
+# launches on the host (published on 127.0.0.1:<port>) share one network namespace.
+services:
+  strix:
+    image: strix:1.0.0
+    container_name: strix
+    network_mode: host          # reach host-published Redroid adb ports
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock   # spawn Redroid on the host
+      - ./strix-data:/data                          # persistent DB + artifacts
+      - ${HOME}/.android:/root/.android             # share the adb keys/server
+    environment:
+      REDROID_IMAGE: redroid/redroid:11.0.0_ndk
+      INTERACTION_MODE: auto
+      FRIDA_ENABLED: "true"
+    restart: unless-stopped
